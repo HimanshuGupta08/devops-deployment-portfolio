@@ -21,7 +21,8 @@ resource "aws_db_instance" "main" {
   username = var.master_username
   port     = 5432
 
-  manage_master_user_password = true
+  manage_master_user_password         = true
+  iam_database_authentication_enabled = true
 
   db_subnet_group_name   = aws_db_subnet_group.main.name
   vpc_security_group_ids = var.security_group_ids
@@ -51,3 +52,4 @@ resource "aws_db_instance" "main" {
     Name = "${var.name}-postgres"
   })
 }
+

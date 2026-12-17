@@ -33,3 +33,9 @@ coverage/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Local security scanning
+.venv-checkov/
+checkov-report.json
+checkov-report.txt
+__pycache__/
