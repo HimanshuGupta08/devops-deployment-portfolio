@@ -1,0 +1,15 @@
+{
+  "name": "devops-demo-api",
+  "version": "1.0.0",
+  "description": "DevOps deployment and CI/CD demonstration",
+  "private": true,
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "UNLICENSED"
+}

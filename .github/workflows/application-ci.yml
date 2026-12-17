@@ -1,0 +1,152 @@
+name: Application CI-CD
+
+on:
+  push:
+    branches:
+      - main
+      - "feature/**"
+    paths:
+      - "application/**"
+      - "nginx/demo/**"
+      - "ci-cd/**"
+      - "compose.yaml"
+      - ".github/workflows/application-ci.yml"
+
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "application/**"
+      - "nginx/demo/**"
+      - "ci-cd/**"
+      - "compose.yaml"
+      - ".github/workflows/application-ci.yml"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: application-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  application-tests:
+    name: Application Tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    defaults:
+      run:
+        working-directory: application
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: application/package-lock.json
+
+      - name: Verify versions
+        run: |
+          node --version
+          npm --version
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Run application tests
+        run: npm test
+
+  container-integration:
+    name: Container Build and Integration
+    runs-on: ubuntu-24.04
+    needs: application-tests
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Verify Docker environment
+        run: |
+          docker version
+          docker compose version
+
+      - name: Validate Compose configuration
+        run: docker compose config --quiet
+
+      - name: Build application image
+        run: |
+          docker build \
+            --pull \
+            -t devops-demo-api:1.0.0 \
+            -f application/Dockerfile \
+            application
+
+      - name: Pull Nginx image
+        run: docker compose pull nginx
+
+      - name: Scan application image
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: "devops-demo-api:1.0.0"
+          format: table
+          scanners: vuln
+          severity: "HIGH,CRITICAL"
+          exit-code: "0"
+          ignore-unfixed: false
+
+      - name: Scan Nginx image
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: "nginx/nginx-unprivileged:stable-alpine"
+          format: table
+          scanners: vuln
+          severity: "HIGH,CRITICAL"
+          exit-code: "0"
+          ignore-unfixed: false
+
+      - name: Deploy integration environment
+        run: |
+          docker compose up -d \
+            --no-build \
+            --wait \
+            --wait-timeout 120
+
+      - name: Validate Nginx configuration
+        run: docker compose exec -T nginx nginx -t
+
+      - name: Run integration smoke tests
+        run: bash ci-cd/scripts/smoke-test.sh
+
+      - name: Verify non-root execution
+        run: |
+          test "$(docker compose exec -T app id -u)" != "0"
+          test "$(docker compose exec -T nginx id -u)" != "0"
+
+      - name: Verify application port isolation
+        run: |
+          if docker compose port app 3000 2>/dev/null | grep -q .; then
+            echo "Application port is unexpectedly published"
+            exit 1
+          fi
+
+      - name: Display deployment diagnostics
+        if: always()
+        run: |
+          docker compose ps
+          docker compose logs --tail=50
+
+      - name: Cleanup integration environment
+        if: always()
+        run: docker compose down --remove-orphans

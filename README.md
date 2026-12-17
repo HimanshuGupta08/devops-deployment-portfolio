@@ -94,3 +94,53 @@ Detailed assessment:
 This infrastructure is statically validated and has not been
 provisioned in AWS. Production readiness requires further
 testing and security review.
+
+## Containerized Application Demonstration
+
+A standalone Node.js API demonstrating containerized deployment
+and automated CI/CD practices.
+
+### Application Features
+
+- Lightweight Node.js API
+- Seven automated application tests
+- Liveness and readiness endpoints
+- Prometheus-compatible metrics
+- Graceful shutdown
+
+### Container Security
+
+- Multi-stage Docker build
+- Non-root container execution
+- Read-only root filesystem
+- Linux capability restrictions
+- Resource limits
+- Isolated backend network
+- Nginx reverse proxy
+- Restricted external metrics access
+- Container log rotation
+
+### Local Deployment
+
+Run from the repository root in a Linux Docker environment:
+
+    docker compose up -d --build --wait
+
+Application URL: http://localhost:8080
+
+### Integration Testing
+
+    bash ci-cd/scripts/smoke-test.sh
+
+### Stop Deployment
+
+    docker compose down
+
+### Application CI/CD
+
+The GitHub Actions workflow performs application testing,
+Docker image builds, Trivy vulnerability scanning,
+temporary integration deployment and automated smoke tests.
+
+Container vulnerability findings are initially advisory.
+No permanent cloud deployment is performed.
