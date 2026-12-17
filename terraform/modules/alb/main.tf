@@ -4,7 +4,7 @@ resource "aws_lb" "main" {
   load_balancer_type         = "application"
   security_groups            = var.security_group_ids
   subnets                    = var.subnet_ids
-  enable_deletion_protection = false
+  enable_deletion_protection = true
   drop_invalid_header_fields = true
 
   tags = var.tags
@@ -43,3 +43,4 @@ resource "aws_lb_listener" "http" {
     target_group_arn = aws_lb_target_group.app.arn
   }
 }
+
