@@ -25,6 +25,9 @@ module "ec2" {
 }
 
 module "alb" {
+  certificate_arn = var.acm_certificate_arn
+  ssl_policy      = "ELBSecurityPolicy-TLS13-1-2-2021-06"
+
   source = "../../modules/alb"
 
   name       = "devops-portfolio-dev"
@@ -83,3 +86,5 @@ output "asg_name" {
 output "launch_template_id" {
   value = module.ec2.launch_template_id
 }
+
+
