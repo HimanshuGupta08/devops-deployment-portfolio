@@ -103,7 +103,7 @@ jobs:
           format: table
           scanners: vuln
           severity: "HIGH,CRITICAL"
-          exit-code: "0"
+          exit-code: "1"
           ignore-unfixed: false
 
       - name: Scan Nginx image
@@ -113,7 +113,7 @@ jobs:
           format: table
           scanners: vuln
           severity: "HIGH,CRITICAL"
-          exit-code: "0"
+          exit-code: "1"
           ignore-unfixed: false
 
       - name: Deploy integration environment

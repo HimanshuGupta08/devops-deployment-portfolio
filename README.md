@@ -144,3 +144,24 @@ temporary integration deployment and automated smoke tests.
 
 Container vulnerability findings are initially advisory.
 No permanent cloud deployment is performed.
+
+## DevSecOps Case Study
+
+Container security remediation achieved:
+
+| Metric | Improvement |
+|---|---|
+| HIGH and CRITICAL findings | 56 to 0 |
+| Application image disk usage | 331 MB to 215 MB |
+| Image disk usage reduction | 35.05% |
+| Application tests | 7/7 passed |
+| Vulnerability suppression | None |
+
+Trivy security scanning is configured to block integration
+deployment when HIGH or CRITICAL findings are detected.
+
+Detailed assessment:
+[Container Security Hardening](case-studies/container-security-hardening.md)
+
+Results reflect the security assessment performed on
+December 17, 2026.
