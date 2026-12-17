@@ -131,7 +131,7 @@ jobs:
 
       - name: Verify non-root execution
         run: |
-          test "$(docker compose exec -T app id -u)" != "0"
+          docker compose exec -T app /nodejs/bin/node -e "process.exit(process.getuid() > 0 ? 0 : 1)"
           test "$(docker compose exec -T nginx id -u)" != "0"
 
       - name: Verify application port isolation
@@ -150,4 +150,3 @@ jobs:
       - name: Cleanup integration environment
         if: always()
         run: docker compose down --remove-orphans
-

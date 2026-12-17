@@ -11,7 +11,7 @@ COPY tests ./tests
 
 RUN npm test
 
-FROM node:24-bookworm-slim AS runtime
+FROM gcr.io/distroless/nodejs24-debian13:nonroot AS runtime
 
 LABEL org.opencontainers.image.title="DevOps Demo API"
 LABEL org.opencontainers.image.version="1.0.0"
@@ -23,16 +23,16 @@ ENV NODE_ENV=production \
 
 WORKDIR /app
 
-COPY --from=test --chown=node:node /app/package.json ./
-COPY --from=test --chown=node:node /app/src ./src
+COPY --from=test --chown=65532:65532 /app/package.json ./
+COPY --from=test --chown=65532:65532 /app/src ./src
 
-USER node
+USER 65532:65532
 
 EXPOSE 3000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-    CMD node -e "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+    CMD ["/nodejs/bin/node", "-e", "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
 
 STOPSIGNAL SIGTERM
 
-CMD ["node", "src/server.js"]
+CMD ["src/server.js"]
