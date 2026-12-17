@@ -15,5 +15,13 @@ output "target_group_arn" {
 }
 
 output "listener_arn" {
-  value = aws_lb_listener.http.arn
+  value = aws_lb_listener.https.arn
+}
+
+output "https_listener_arn" {
+  value = aws_lb_listener.https.arn
+}
+
+output "http_redirect_listener_arn" {
+  value = aws_lb_listener.http_redirect.arn
 }

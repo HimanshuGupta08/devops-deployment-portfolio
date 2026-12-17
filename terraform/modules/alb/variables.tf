@@ -28,3 +28,22 @@ variable "tags" {
   type    = map(string)
   default = {}
 }
+
+variable "certificate_arn" {
+  description = "ARN of an issued ACM certificate"
+  type        = string
+  default     = null
+  nullable    = true
+}
+
+variable "ssl_policy" {
+  description = "TLS security policy for HTTPS listener"
+  type        = string
+  default     = "ELBSecurityPolicy-TLS13-1-2-2021-06"
+}
+
+variable "enable_deletion_protection" {
+  description = "Protect ALB from accidental deletion"
+  type        = bool
+  default     = true
+}
