@@ -25,6 +25,9 @@ module "ec2" {
 }
 
 module "alb" {
+  access_logs_bucket = module.logging.bucket_id
+  access_logs_prefix = "alb"
+
   certificate_arn = var.acm_certificate_arn
   ssl_policy      = "ELBSecurityPolicy-TLS13-1-2-2021-06"
 
@@ -86,5 +89,6 @@ output "asg_name" {
 output "launch_template_id" {
   value = module.ec2.launch_template_id
 }
+
 
 

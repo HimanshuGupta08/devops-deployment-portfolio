@@ -39,3 +39,5 @@ Thumbs.db
 checkov-report.json
 checkov-report.txt
 __pycache__/
+
+checkov-report-dev.json

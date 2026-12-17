@@ -7,6 +7,12 @@ resource "aws_lb" "main" {
   enable_deletion_protection = var.enable_deletion_protection
   drop_invalid_header_fields = true
 
+  access_logs {
+    bucket  = var.access_logs_bucket
+    prefix  = var.access_logs_prefix
+    enabled = true
+  }
+
   tags = var.tags
 }
 
@@ -78,3 +84,4 @@ resource "aws_lb_listener" "https" {
     }
   }
 }
+
