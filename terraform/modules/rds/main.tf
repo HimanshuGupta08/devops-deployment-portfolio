@@ -1,0 +1,53 @@
+resource "aws_db_subnet_group" "main" {
+  name       = "${var.name}-db-subnets"
+  subnet_ids = var.subnet_ids
+
+  tags = var.tags
+}
+
+resource "aws_db_instance" "main" {
+  identifier = "${var.name}-postgres"
+
+  engine         = "postgres"
+  engine_version = var.engine_version
+  instance_class = var.instance_class
+
+  allocated_storage     = var.allocated_storage
+  max_allocated_storage = 100
+  storage_type          = "gp3"
+  storage_encrypted     = true
+
+  db_name  = var.database_name
+  username = var.master_username
+  port     = 5432
+
+  manage_master_user_password = true
+
+  db_subnet_group_name   = aws_db_subnet_group.main.name
+  vpc_security_group_ids = var.security_group_ids
+
+  publicly_accessible = false
+  multi_az            = var.multi_az
+
+  backup_retention_period = var.backup_retention_period
+  backup_window           = "18:00-19:00"
+  maintenance_window      = "sun:20:00-sun:21:00"
+
+  auto_minor_version_upgrade = true
+  apply_immediately          = false
+
+  deletion_protection       = var.deletion_protection
+  skip_final_snapshot       = false
+  final_snapshot_identifier = "${var.name}-final-snapshot"
+
+  copy_tags_to_snapshot = true
+
+  enabled_cloudwatch_logs_exports = [
+    "postgresql",
+    "upgrade"
+  ]
+
+  tags = merge(var.tags, {
+    Name = "${var.name}-postgres"
+  })
+}
