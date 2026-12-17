@@ -32,6 +32,11 @@ resource "aws_db_instance" "main" {
 
   performance_insights_enabled = var.performance_insights_enabled
 
+  performance_insights_kms_key_id = (
+    var.performance_insights_enabled ?
+    var.performance_insights_kms_key_id : null
+  )
+
   performance_insights_retention_period = (
     var.performance_insights_enabled ? 7 : null
   )
@@ -72,5 +77,6 @@ resource "aws_db_instance" "main" {
     Name = "${var.name}-postgres"
   })
 }
+
 
 

@@ -5,6 +5,12 @@ resource "aws_db_parameter_group" "main" {
   description = "PostgreSQL monitoring and logging configuration"
 
   parameter {
+    name         = "rds.force_ssl"
+    value        = "1"
+    apply_method = "pending-reboot"
+  }
+
+  parameter {
     name         = "log_statement"
     value        = var.log_statement
     apply_method = "immediate"
@@ -34,3 +40,4 @@ resource "aws_db_parameter_group" "main" {
 
   tags = var.tags
 }
+

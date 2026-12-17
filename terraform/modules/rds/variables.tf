@@ -92,3 +92,10 @@ variable "log_min_duration_statement" {
   type        = number
   default     = 1000
 }
+
+variable "performance_insights_kms_key_id" {
+  description = "Customer-managed KMS key ARN for Performance Insights"
+  type        = string
+  default     = null
+  nullable    = true
+}
