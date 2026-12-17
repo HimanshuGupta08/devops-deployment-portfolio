@@ -36,3 +36,39 @@ module "vpc" {
 output "network" {
   value = module.vpc
 }
+
+module "security_groups" {
+  source = "../../modules/security-groups"
+
+  project_name = "devops-portfolio"
+  environment  = "dev"
+  vpc_id       = module.vpc.vpc_id
+
+  app_port = 80
+  db_port  = 5432
+
+  allowed_web_cidrs = ["0.0.0.0/0"]
+
+  tags = {
+    Purpose = "Portfolio"
+  }
+}
+
+module "iam" {
+  source = "../../modules/iam"
+
+  project_name = "devops-portfolio"
+  environment  = "dev"
+
+  tags = {
+    Purpose = "Portfolio"
+  }
+}
+
+output "security_groups" {
+  value = module.security_groups
+}
+
+output "iam" {
+  value = module.iam
+}
