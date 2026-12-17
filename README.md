@@ -74,3 +74,23 @@ My focus is on building scalable, secure, cost-efficient infrastructure and redu
 
 This repository contains independently developed reference architectures and demonstration configurations. It does not contain proprietary source code, production credentials, customer data, or confidential employer infrastructure.
 
+
+## Infrastructure Security
+
+The AWS reference architecture implements reusable security,
+encryption, monitoring and logging controls.
+
+| Metric | Result |
+|---|---:|
+| Terraform modules | 11 |
+| Resources scanned | 71 |
+| Passed security checks | 211 |
+| Outstanding findings | 22 |
+| Checkov pass rate | 90.56% |
+
+Detailed assessment:
+[Security Assessment](security/aws-security-assessment.md)
+
+This infrastructure is statically validated and has not been
+provisioned in AWS. Production readiness requires further
+testing and security review.

@@ -41,3 +41,5 @@ checkov-report.txt
 __pycache__/
 
 checkov-report-dev.json
+
+terraform-graph.dot
