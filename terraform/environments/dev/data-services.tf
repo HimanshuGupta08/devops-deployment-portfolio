@@ -1,6 +1,12 @@
 data "aws_caller_identity" "current" {}
 
 module "rds" {
+  monitoring_interval          = 60
+  performance_insights_enabled = true
+  parameter_group_family       = "postgres17"
+  log_statement                = "ddl"
+  log_min_duration_statement   = 1000
+
   source = "../../modules/rds"
 
   name = "devops-portfolio-dev"
@@ -16,7 +22,7 @@ module "rds" {
   allocated_storage       = 20
   database_name           = "appdb"
   master_username         = "dbadmin"
-  multi_az                = false
+  multi_az                = true
   backup_retention_period = 7
   deletion_protection     = true
 
@@ -52,3 +58,4 @@ output "rds_secret_arn" {
 output "artifact_bucket" {
   value = module.s3.bucket_id
 }
+

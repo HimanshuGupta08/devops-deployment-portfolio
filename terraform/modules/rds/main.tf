@@ -24,6 +24,26 @@ resource "aws_db_instance" "main" {
   manage_master_user_password         = true
   iam_database_authentication_enabled = true
 
+  monitoring_interval = var.monitoring_interval
+
+  monitoring_role_arn = var.monitoring_interval > 0 ? (
+    aws_iam_role.monitoring[0].arn
+  ) : null
+
+  performance_insights_enabled = var.performance_insights_enabled
+
+  performance_insights_retention_period = (
+    var.performance_insights_enabled ? 7 : null
+  )
+
+  database_insights_mode = "standard"
+
+  parameter_group_name = aws_db_parameter_group.main.name
+
+  depends_on = [
+    aws_iam_role_policy_attachment.monitoring
+  ]
+
   db_subnet_group_name   = aws_db_subnet_group.main.name
   vpc_security_group_ids = var.security_group_ids
 
@@ -52,4 +72,5 @@ resource "aws_db_instance" "main" {
     Name = "${var.name}-postgres"
   })
 }
+
 
