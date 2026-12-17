@@ -93,8 +93,8 @@ jobs:
             -f application/Dockerfile \
             application
 
-      - name: Pull Nginx image
-        run: docker compose pull nginx
+      - name: Build patched Nginx image
+        run: docker compose build --pull nginx
 
       - name: Scan application image
         uses: aquasecurity/trivy-action@v0.36.0
@@ -109,7 +109,7 @@ jobs:
       - name: Scan Nginx image
         uses: aquasecurity/trivy-action@v0.36.0
         with:
-          image-ref: "nginx/nginx-unprivileged:stable-alpine"
+          image-ref: "devops-demo-nginx:1.0.0"
           format: table
           scanners: vuln
           severity: "HIGH,CRITICAL"

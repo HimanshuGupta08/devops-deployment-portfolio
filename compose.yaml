@@ -44,7 +44,11 @@ services:
         max-file: "3"
 
   nginx:
-    image: nginx/nginx-unprivileged:stable-alpine
+    image: devops-demo-nginx:1.0.0
+
+    build:
+      context: ./nginx/demo
+      dockerfile: Dockerfile
 
     restart: unless-stopped
 
@@ -99,3 +103,4 @@ networks:
   backend:
     driver: bridge
     internal: true
+
