@@ -165,3 +165,20 @@ Detailed assessment:
 
 Results reflect the security assessment performed on
 December 17, 2026.
+
+## Application and endpoint monitoring
+
+This local Docker Compose demo checks the API from two perspectives. Prometheus reads the Node.js process metrics directly. Blackbox Exporter sends HTTP requests through NGINX, so a working metrics endpoint alone cannot make the proxy look healthy.
+
+[Setup and architecture](monitoring/README.md) · [Security case study](case-studies/observability-hardening.md) · [Troubleshooting runbook](runbooks/monitoring-troubleshooting.md)
+
+![Endpoint dashboard showing five healthy endpoints and a historical gap in observations](documentation/screenshots/endpoint-monitoring.webp)
+
+The timeline keeps missing observations visible. The blank interval cannot establish whether the application was available.
+
+<details>
+<summary>Application dashboard</summary>
+
+![Application scrape status, uptime, request count and process memory](documentation/screenshots/application-overview.webp)
+
+</details>
