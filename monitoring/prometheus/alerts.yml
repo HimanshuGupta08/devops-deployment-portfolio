@@ -1,0 +1,90 @@
+groups:
+  - name: application-alerts
+    interval: 15s
+
+    rules:
+      - alert: ApplicationDown
+        expr: up{job="devops-demo-api"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: devops-demo-api
+        annotations:
+          summary: "Application target is down"
+          description: "Prometheus cannot scrape the application."
+
+      - alert: ApplicationMetricsMissing
+        expr: absent(up{job="devops-demo-api"})
+        for: 1m
+        labels:
+          severity: critical
+          service: devops-demo-api
+        annotations:
+          summary: "Application target metrics are missing"
+          description: "No application target status is available."
+
+      - alert: ApplicationHighMemory
+        expr: app_memory_usage_bytes{job="devops-demo-api"} > 188743680
+        for: 2m
+        labels:
+          severity: warning
+          service: devops-demo-api
+        annotations:
+          summary: "High application memory usage"
+          description: "Application process RSS exceeds 180 MiB."
+
+      - alert: ApplicationRestarted
+        expr: resets(app_http_requests_total{job="devops-demo-api"}[5m]) > 0
+        labels:
+          severity: warning
+          service: devops-demo-api
+        annotations:
+          summary: "Application counter reset detected"
+          description: "A request counter reset indicates a possible application restart."
+
+      - alert: PrometheusTargetDown
+        expr: up{job="prometheus"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: prometheus
+        annotations:
+          summary: "Prometheus self-scrape failed"
+          description: "Prometheus cannot scrape its own metrics endpoint."
+
+  - name: endpoint-monitoring
+    interval: 15s
+
+    rules:
+      - alert: EndpointDown
+        expr: probe_success{job="blackbox-http"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: devops-demo-api
+        annotations:
+          summary: "Endpoint unavailable"
+          description: "{{ $labels.instance }} is failing HTTP probes."
+
+      - alert: EndpointHighLatency
+        expr: |
+          (probe_duration_seconds{job="blackbox-http"} > 1)
+          and on(job, instance)
+          (probe_success{job="blackbox-http"} == 1)
+        for: 2m
+        labels:
+          severity: warning
+          service: devops-demo-api
+        annotations:
+          summary: "Endpoint latency is high"
+          description: "{{ $labels.instance }} exceeds 1 second probe duration."
+
+      - alert: BlackboxScrapeFailed
+        expr: up{job="blackbox-http"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: blackbox-exporter
+        annotations:
+          summary: "Blackbox scrape failed"
+          description: "Prometheus cannot scrape {{ $labels.instance }}."

@@ -11,6 +11,8 @@ on:
       - "ci-cd/**"
       - "compose.yaml"
       - ".github/workflows/application-ci.yml"
+      - "ci-cd/scripts/application_gate.py"
+      - "ci-cd/scripts/test_application_gate.py"
 
   pull_request:
     branches:
@@ -21,6 +23,8 @@ on:
       - "ci-cd/**"
       - "compose.yaml"
       - ".github/workflows/application-ci.yml"
+      - "ci-cd/scripts/application_gate.py"
+      - "ci-cd/scripts/test_application_gate.py"
 
   workflow_dispatch:
 
@@ -96,15 +100,22 @@ jobs:
       - name: Build patched Nginx image
         run: docker compose build --pull nginx
 
+      - name: Test application vulnerability policy
+        run: python3 -B ci-cd/scripts/test_application_gate.py
+
       - name: Scan application image
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: "devops-demo-api:1.0.0"
-          format: table
+          format: json
+          output: "${{ runner.temp }}/application-trivy.json"
           scanners: vuln
           severity: "HIGH,CRITICAL"
-          exit-code: "1"
+          exit-code: "0"
           ignore-unfixed: false
+
+      - name: Enforce application HIGH and CRITICAL policy
+        run: python3 -B ci-cd/scripts/application_gate.py "$RUNNER_TEMP/application-trivy.json"
 
       - name: Scan Nginx image
         uses: aquasecurity/trivy-action@v0.36.0

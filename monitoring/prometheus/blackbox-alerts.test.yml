@@ -1,0 +1,70 @@
+rule_files:
+  - alerts.yml
+
+evaluation_interval: 15s
+
+tests:
+  - name: Endpoint monitoring alerts
+    interval: 15s
+
+    input_series:
+      - series: 'probe_success{job="blackbox-http",instance="http://nginx:8080/health"}'
+        values: '0+0x12'
+
+      - series: 'probe_success{job="blackbox-http",instance="http://nginx:8080/ready"}'
+        values: '1+0x12'
+
+      - series: 'probe_duration_seconds{job="blackbox-http",instance="http://nginx:8080/ready"}'
+        values: '1.5+0x12'
+
+      - series: 'up{job="blackbox-http",instance="http://nginx:8080/api/info"}'
+        values: '0+0x12'
+
+    alert_rule_test:
+      - eval_time: 30s
+        alertname: EndpointDown
+        exp_alerts: []
+
+      - eval_time: 1m
+        alertname: EndpointDown
+        exp_alerts:
+          - exp_labels:
+              job: blackbox-http
+              instance: http://nginx:8080/health
+              severity: critical
+              service: devops-demo-api
+            exp_annotations:
+              summary: "Endpoint unavailable"
+              description: "http://nginx:8080/health is failing HTTP probes."
+
+      - eval_time: 1m
+        alertname: EndpointHighLatency
+        exp_alerts: []
+
+      - eval_time: 2m
+        alertname: EndpointHighLatency
+        exp_alerts:
+          - exp_labels:
+              job: blackbox-http
+              instance: http://nginx:8080/ready
+              severity: warning
+              service: devops-demo-api
+            exp_annotations:
+              summary: "Endpoint latency is high"
+              description: "http://nginx:8080/ready exceeds 1 second probe duration."
+
+      - eval_time: 30s
+        alertname: BlackboxScrapeFailed
+        exp_alerts: []
+
+      - eval_time: 1m
+        alertname: BlackboxScrapeFailed
+        exp_alerts:
+          - exp_labels:
+              job: blackbox-http
+              instance: http://nginx:8080/api/info
+              severity: critical
+              service: blackbox-exporter
+            exp_annotations:
+              summary: "Blackbox scrape failed"
+              description: "Prometheus cannot scrape http://nginx:8080/api/info."

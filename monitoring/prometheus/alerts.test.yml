@@ -1,0 +1,126 @@
+rule_files:
+  - alerts.yml
+
+evaluation_interval: 15s
+
+tests:
+  - name: Healthy application
+    interval: 15s
+
+    input_series:
+      - series: 'up{job="devops-demo-api"}'
+        values: '1+0x12'
+
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: ApplicationDown
+        exp_alerts: []
+
+  - name: Application downtime
+    interval: 15s
+
+    input_series:
+      - series: 'up{job="devops-demo-api"}'
+        values: '0+0x12'
+
+    alert_rule_test:
+      - eval_time: 30s
+        alertname: ApplicationDown
+        exp_alerts: []
+
+      - eval_time: 2m
+        alertname: ApplicationDown
+        exp_alerts:
+          - exp_labels:
+              job: devops-demo-api
+              severity: critical
+              service: devops-demo-api
+            exp_annotations:
+              summary: "Application target is down"
+              description: "Prometheus cannot scrape the application."
+
+  - name: High application memory
+    interval: 15s
+
+    input_series:
+      - series: 'app_memory_usage_bytes{job="devops-demo-api"}'
+        values: '209715200+0x12'
+
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: ApplicationHighMemory
+        exp_alerts: []
+
+      - eval_time: 3m
+        alertname: ApplicationHighMemory
+        exp_alerts:
+          - exp_labels:
+              job: devops-demo-api
+              severity: warning
+              service: devops-demo-api
+            exp_annotations:
+              summary: "High application memory usage"
+              description: "Application process RSS exceeds 180 MiB."
+
+  - name: Application restart
+    interval: 15s
+
+    input_series:
+      - series: 'app_http_requests_total{job="devops-demo-api"}'
+        values: '100 110 120 0 10 20'
+
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: ApplicationRestarted
+        exp_alerts:
+          - exp_labels:
+              job: devops-demo-api
+              severity: warning
+              service: devops-demo-api
+            exp_annotations:
+              summary: "Application counter reset detected"
+              description: "A request counter reset indicates a possible application restart."
+
+  - name: Missing application metrics
+    interval: 15s
+
+    input_series: []
+
+    alert_rule_test:
+      - eval_time: 30s
+        alertname: ApplicationMetricsMissing
+        exp_alerts: []
+
+      - eval_time: 2m
+        alertname: ApplicationMetricsMissing
+        exp_alerts:
+          - exp_labels:
+              job: devops-demo-api
+              severity: critical
+              service: devops-demo-api
+            exp_annotations:
+              summary: "Application target metrics are missing"
+              description: "No application target status is available."
+
+  - name: Prometheus self-scrape failure
+    interval: 15s
+
+    input_series:
+      - series: 'up{job="prometheus"}'
+        values: '0+0x12'
+
+    alert_rule_test:
+      - eval_time: 30s
+        alertname: PrometheusTargetDown
+        exp_alerts: []
+
+      - eval_time: 2m
+        alertname: PrometheusTargetDown
+        exp_alerts:
+          - exp_labels:
+              job: prometheus
+              severity: critical
+              service: prometheus
+            exp_annotations:
+              summary: "Prometheus self-scrape failed"
+              description: "Prometheus cannot scrape its own metrics endpoint."

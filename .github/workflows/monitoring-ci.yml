@@ -1,0 +1,133 @@
+name: Monitoring CI
+
+on:
+  push:
+    branches:
+      - main
+      - feature/observability
+    paths:
+      - "monitoring/**"
+      - "compose.yaml"
+      - "compose.monitoring.yaml"
+      - "ci-cd/scripts/validate-monitoring.sh"
+      - ".github/workflows/monitoring-ci.yml"
+
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "monitoring/**"
+      - "compose.yaml"
+      - "compose.monitoring.yaml"
+      - "ci-cd/scripts/validate-monitoring.sh"
+      - ".github/workflows/monitoring-ci.yml"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: monitoring-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GRAFANA_ADMIN_PASSWORD: ci-validation-only
+
+jobs:
+  validate:
+    name: Validate Monitoring Configuration
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Verify Docker environment
+        run: |
+          docker version
+          docker compose version
+          python3 --version
+
+      - name: Validate Bash syntax
+        run: bash -n ci-cd/scripts/validate-monitoring.sh
+
+      - name: Validate monitoring configurations and rules
+        run: bash ci-cd/scripts/validate-monitoring.sh
+
+  security:
+    name: Security Scan - ${{ matrix.service }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    needs: validate
+
+    strategy:
+      fail-fast: false
+      matrix:
+        service:
+          - prometheus
+          - grafana
+          - alertmanager
+          - blackbox
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Resolve monitoring image
+        id: image
+        env:
+          SERVICE: ${{ matrix.service }}
+        run: |
+          set -euo pipefail
+
+          IMAGE=$(docker compose \
+            -f compose.yaml \
+            -f compose.monitoring.yaml \
+            config --format json |
+            jq -er --arg service "$SERVICE" \
+              '.services[$service].image')
+
+          echo "image=$IMAGE" >> "$GITHUB_OUTPUT"
+          echo "Scanning image: $IMAGE"
+
+      - name: Build hardened Grafana image
+        if: matrix.service == 'grafana'
+        run: |
+          docker compose \
+            -f compose.yaml \
+            -f compose.monitoring.yaml \
+            build grafana
+
+      - name: Pull pinned monitoring image
+        if: matrix.service != 'grafana'
+        env:
+          IMAGE: ${{ steps.image.outputs.image }}
+        run: docker pull "$IMAGE"
+
+      - name: Report HIGH and CRITICAL vulnerabilities
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ${{ steps.image.outputs.image }}
+          format: table
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: false
+          exit-code: '0'
+          timeout: 10m
+
+      - name: Enforce CRITICAL vulnerability gate
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ${{ steps.image.outputs.image }}
+          format: table
+          scanners: vuln
+          severity: CRITICAL
+          ignore-unfixed: false
+          exit-code: '1'
+          timeout: 10m
